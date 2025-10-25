@@ -118,4 +118,40 @@ class TicTacToe{
         this.ctx.lineTo(endX, endY);
         this.ctx.stroke();
     }
+
+    handleClick(e){
+        if(this.gameOver || this.training) return;
+
+        const rect = this.canvas.getBoundingClientRect();
+        const col = ~~((e.clientX - rect.left) / this.cellsize);
+        const row = ~~((e.clientY - rect.top) / this.cellsize);
+        const ind = row * 3 + col;
+
+        if(this.board[ind] === "-"){
+            this.move(ind, "X");
+            if(!this.gameOver) setTimeout(() => this.aiMove(), 300);
+        }
+    }
+
+    move(ind, player){
+        if(this.board[ind] !== "-" || this.gameOver) return false;
+        this.board = this.board.substring(0, ind) + player + this.board.substring(ind + 1);
+        this.draw();
+        this.checkGameOver();
+        return true;
+    }
+
+    aiMove(){
+        if(this.gameOver) return;
+
+        const state = this.board;
+        const available = this.getAvailable();
+        const action = this.ai.getAction(state, available);
+
+        this.move(action, "O");
+
+        const winner = this.checkWinner();
+        const reward = winner?.winner === "O" ? 1 : winner?.winner === "X" ? -1 : 0;
+        this.ai.update(state, action, reward, this.board, this.getAvailable());
+    }
 }
