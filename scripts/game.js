@@ -51,4 +51,71 @@ class TicTacToe{
 
         this.saveState();
     }
+
+    draw(){
+        const {ctx, canvas, cellsize} = this;
+        ctx.fillstyle = "#fff";
+        ctx.fillRect(0, 0, canvas.clientWidth, canvas.height);
+
+        ctx.strokeStyle = "#8b5cf6";
+        ctx.lineWidth = 4;
+
+        for(let i = 1; i < 3; i++){
+            ctx.beginPath();
+            ctx.moveTo(i * cellsize, 0);
+            ctx.lineTo(i * cellsize, canvas.height);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, i * cellsize);
+            ctx.lineTo(canvas.width, i * cellsize);
+            ctx.stroke();
+        }
+
+        for(let i = 0; i < 9; i++){
+            const sym = this.board[i];
+            if(sym === "-") continue;
+
+            const x = (i % 3) * cellsize + cellsize / 2;
+            const y = ~~(i % 3) * cellsize + cellsize / 2;
+
+            ctx.strokeStyle = sym === "X" ? "#ef4444" : "#10b981";
+            ctx.lineWidth = 8;
+            ctx.lineCap = "round";
+
+            if(sym === "X"){
+                const s = cellsize * 0.3;
+                ctx.beginPath();
+                ctx.moveTo(x - s, y - s);
+                ctx.lineTo(x + s, y + s);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x + s, y - s);
+                ctx.lineTo(x - s, y + s);
+                ctx.stroke();
+            }
+            else{
+                ctx.beginPath();
+                ctx.arc(x, y, cellsize * 0.3, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        const winner = this.checkWinner();
+        if(winner?.line) this.drawWinLine(winner.line);
+    }
+
+    drawWinLine(line){
+        const [a, , c] = line;
+        const startX = (a % 3) * this.cellsize + this.cellsize / 2;
+        const startY = ~~(a / 3) * this.cellsize + this.cellsize / 2;
+        const endX = (c % 3) * this.cellsize + this.cellsize / 2;
+        const endY = ~~(c / 3) * this.cellsize + this.cellsize / 2;
+
+        this.ctx.strokeStyle = "#fbbf24";
+        this.ctx.lineWidth = 6;
+        this.ctx.beginPath();
+        this.ctx.moveTo(startX, startY);
+        this.ctx.lineTo(endX, endY);
+        this.ctx.stroke();
+    }
 }
