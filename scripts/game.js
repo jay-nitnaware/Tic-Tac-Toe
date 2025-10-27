@@ -227,7 +227,7 @@ class TicTacToe {
     const winRate = this.stats.played ? (this.stats.aiWins / this.stats.played * 100).toFixed(1) : 0;
     document.getElementById("winRate").textContent = `${winRate}%`;
   }
-/*
+
   reset(){
     this.board = "---------";
     this.gameOver = false;
@@ -246,5 +246,4 @@ class TicTacToe {
         localStorage.removeItem("tictactoe_ai");
     }
   }
-    */
 }
