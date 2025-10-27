@@ -212,4 +212,39 @@ class TicTacToe {
       this.saveState();
     }
   }
+
+  setStatus(msg){
+    document.getElementById("gameStatus").textContent = msg;
+  }
+
+  updateStats(){
+    document.getElementById('gamesPlayed').textContent = this.stats.played;
+    document.getElementById("aiWins").textContent = this.stats.aiWins;
+    document.getElementById("playerWins").textContent = this.stats.playerWins;
+    document.getElementById("draws").textContent = this.stats.draws;
+    document.getElementById("statesLearned").textContent = this.ai.q.size;
+
+    const winRate = this.stats.played ? (this.stats.aiWins / this.stats.played * 100).toFixed(1) : 0;
+    document.getElementById("winRate").textContent = `${winRate}%`;
+  }
+/*
+  reset(){
+    this.board = "---------";
+    this.gameOver = false;
+    this.draw();
+    this.setStatus("Your turn! (X)");
+  }
+
+  resetAI(){
+    if(confirm("Reset AI memory? All progress will be lost.")){
+        this.ai.reset();
+        this.ai.clearStorage();
+        this.stats = {played : 0, aiWins : 0, playerWins : 0, draws : 0};
+        this.updateStats();
+        this.reset();
+        this.setStatus("AI memory reset!");
+        localStorage.removeItem("tictactoe_ai");
+    }
+  }
+    */
 }
