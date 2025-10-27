@@ -246,4 +246,54 @@ class TicTacToe {
         localStorage.removeItem("tictactoe_ai");
     }
   }
+
+  async startTraining(){
+    this.training = true;
+    document.getElementById("trainingIndicator").classList.remove("hidden");
+
+    const orgEpsilon = this.ai.epsilon;
+    this.ai.epsilon = 0.3;
+
+    for(let i = 0; i < 1000; i++){
+      await this.trainGame();
+      this.ai.decay();
+      
+      if(i % 50 === 0){
+        document.getElementById("trainingProgress").textContent = `${i + 1}/1000`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    this.ai.epsilon = orgEpsilon;
+    this.training = false;
+    document.getElementById("trainingIndicator").classList.add("hidden");
+    this.updateStats();
+    this.reset();
+    this.setStatus("Training completed!");
+    this.saveState();
+  }
+
+  async trainGame(){
+    this.board = "---------";
+    this.gameOver = false;
+    const moves = [];
+
+    while(!this.gameOver && this.getAvailable().length > 0){
+      const state = this.board;
+      const available = this.getAvailable();
+
+      const player = moves.length % 2 === 0 ? "X" : "O";
+      const action = this.ai.getAction(state, available);
+
+      moves.push({state, action, player});
+      this.move(action, player);
+    }
+
+    const winner = this.checkWinner();
+
+    moves.forEach(m => {
+      const reward = winner?.winner === m.player ? 1 : (winner?.winner && winner !== m.player) ? -1 : 0;
+      this.ai.update(m.state, m.action, reward, this.board, []);
+    });
+  }
 }
