@@ -213,54 +213,58 @@ class TicTacToe {
     }
   }
 
-  setStatus(msg){
+  setStatus(msg) {
     document.getElementById("gameStatus").textContent = msg;
   }
 
-  updateStats(){
-    document.getElementById('gamesPlayed').textContent = this.stats.played;
+  updateStats() {
+    document.getElementById("gamesPlayed").textContent = this.stats.played;
     document.getElementById("aiWins").textContent = this.stats.aiWins;
     document.getElementById("playerWins").textContent = this.stats.playerWins;
     document.getElementById("draws").textContent = this.stats.draws;
     document.getElementById("statesLearned").textContent = this.ai.q.size;
 
-    const winRate = this.stats.played ? (this.stats.aiWins / this.stats.played * 100).toFixed(1) : 0;
+    const winRate = this.stats.played
+      ? ((this.stats.aiWins / this.stats.played) * 100).toFixed(1)
+      : 0;
     document.getElementById("winRate").textContent = `${winRate}%`;
   }
 
-  reset(){
+  reset() {
     this.board = "---------";
     this.gameOver = false;
     this.draw();
     this.setStatus("Your turn! (X)");
   }
 
-  resetAI(){
-    if(confirm("Reset AI memory? All progress will be lost.")){
-        this.ai.reset();
-        this.ai.clearStorage();
-        this.stats = {played : 0, aiWins : 0, playerWins : 0, draws : 0};
-        this.updateStats();
-        this.reset();
-        this.setStatus("AI memory reset!");
-        localStorage.removeItem("tictactoe_ai");
+  resetAI() {
+    if (confirm("Reset AI memory? All progress will be lost.")) {
+      this.ai.reset();
+      this.ai.clearStorage();
+      this.stats = { played: 0, aiWins: 0, playerWins: 0, draws: 0 };
+      this.updateStats();
+      this.reset();
+      this.setStatus("AI memory reset!");
+      localStorage.removeItem("tictactoe_ai");
     }
   }
 
-  async startTraining(){
+  async startTraining() {
     this.training = true;
     document.getElementById("trainingIndicator").classList.remove("hidden");
 
     const orgEpsilon = this.ai.epsilon;
     this.ai.epsilon = 0.3;
 
-    for(let i = 0; i < 1000; i++){
+    for (let i = 0; i < 1000; i++) {
       await this.trainGame();
       this.ai.decay();
-      
-      if(i % 50 === 0){
-        document.getElementById("trainingProgress").textContent = `${i + 1}/1000`;
-        await new Promise(r => setTimeout(r, 0));
+
+      if (i % 50 === 0) {
+        document.getElementById("trainingProgress").textContent = `${
+          i + 1
+        }/1000`;
+        await new Promise((r) => setTimeout(r, 0));
       }
     }
 
@@ -273,27 +277,60 @@ class TicTacToe {
     this.saveState();
   }
 
-  async trainGame(){
+  async trainGame() {
     this.board = "---------";
     this.gameOver = false;
     const moves = [];
 
-    while(!this.gameOver && this.getAvailable().length > 0){
+    while (!this.gameOver && this.getAvailable().length > 0) {
       const state = this.board;
       const available = this.getAvailable();
 
       const player = moves.length % 2 === 0 ? "X" : "O";
       const action = this.ai.getAction(state, available);
 
-      moves.push({state, action, player});
+      moves.push({ state, action, player });
       this.move(action, player);
     }
 
     const winner = this.checkWinner();
 
-    moves.forEach(m => {
-      const reward = winner?.winner === m.player ? 1 : (winner?.winner && winner !== m.player) ? -1 : 0;
+    moves.forEach((m) => {
+      const reward =
+        winner?.winner === m.player
+          ? 1
+          : winner?.winner && winner !== m.player
+          ? -1
+          : 0;
       this.ai.update(m.state, m.action, reward, this.board, []);
     });
+  }
+
+  saveState() {
+    this.ai.save();
+    localStorage.setItem("tictactoe_ai", JSON.stringify(this.stats));
+  }
+
+  loadState() {
+    if (this.ai.load()) {
+      const savedStats = localStorage.getItem("tictactoe_ai");
+      if (savedStats) {
+        this.stats = JSON.parse(savedStats);
+      }
+      this.updateStats();
+      this.setDifficulty(this.ai.difficulty);
+
+      document.getElementById("learningRate").value = this.ai.lr;
+      document.getElementById("learningRatevalue").textContent =
+        this.ai.lr.toFixed(2);
+      document.getElementById("discountFactor").value = this.ai.gamma;
+      document.getElementById("discountFactorValue").textContent =
+        this.ai.gamma.toFixed(2);
+      document.getElementById("explorationRate").value = this.ai.epsilon;
+      document.getElementById("explorationRateValue").textContent =
+        this.ai.epsilon.toFixed(2);
+
+      console.log("Loaded AI state from localStorage");
+    }
   }
 }
